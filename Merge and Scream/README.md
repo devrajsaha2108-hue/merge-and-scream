@@ -95,7 +95,7 @@ Optionally enter the heaviest rider's weight and tick any health boxes.
 Choose what to sort by and the order, then press Sort the rides.
 Drag the Step slider to watch Merge Sort work.
 
-Optional AI Assistant: The app includes an optional AI assistant section. The assistant needs an API key to work, and no key is included in this repository, because keys should never be stored in public code. The rest of the app, including the Merge Sort visualization, input validation, and the group safety checks, works fully without it. If no key is set, the assistant section simply won’t respond, and everything else can still be used as normal. Anyone who wants to try the assistant can add their own key as an environment variable (named YOUR_KEY_NAME in app.py) before running the app. Nothing in the main sorting feature depends on the AI.
+Optional AI Assistant: The app includes an optional AI assistant that uses Google’s Gemini API. It can explain the sorted results in plain language, answer questions about them, and fill in the input boxes from a description typed in everyday words. The sorting, the height checks, and the group safety rules are always done by the program itself, not the AI, and the AI’s answers are checked against those results before they are shown. The Gemini API key is not stored in the code or in this repository. It is read from an environment variable named GEMINI_API_KEY, kept separately on the machine or hosting service running the app. If no key is set, or if the AI call fails, the app shows a standard text explanation instead, so every other feature works without it. Only ride details and the group’s shortest height are sent to the AI. No names, weights, or health details are shared.
 
 
 ## Hugging Face Link
