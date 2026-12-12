@@ -13,7 +13,7 @@ MIN_CM, MAX_CM = 30,250 #allowed range for any height
 MAX_KG = 300 # allowed range for a rider weight
 ALLOWED_RESTRICTIONS = {"heart", "pregnancy"}   # restriction tags a ride may have
 LLM_MODEL = os.environ.get("LLM_MODEL", "gemini-3.8-flash")
-LLM_TIMEOUT = 30  # seconds
+LLM_TIMEOUT = 240  # seconds
 
 SAMPLE_RIDES = """Thunder Loop, 120, 9, 120, heart
 Kiddie Carousel, 80, 1, 0,
