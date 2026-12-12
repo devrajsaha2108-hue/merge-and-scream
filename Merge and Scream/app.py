@@ -9,7 +9,7 @@ MAX_RIDES = 30#-----keeps the animation readable----
 MIN_CM, MAX_CM = 30,250 #allowed range for any height
 MAX_KG = 300 # allowed range for a rider weight
 ALLOWED_RESTRICTIONS = {"heart", "pregnancy"}   # restriction tags a ride may have
-LLM_MODEL = os.environ.get("LLM_MODEL", "claude-sonnet-5-5")
+LLM_MODEL = os.environ.get("LLM_MODEL", "gemini-3.8-flash")
 LLM_TIMEOUT = 20  # seconds
 
 SAMPLE_RIDES = """Thunder Loop, 120, 9, 120, heart
@@ -199,25 +199,31 @@ def step_html(steps, idx):
 # LLM is missing or contradicts the facts, template text is shown instead.
 
 def call_llm(system, user, max_tokens=400):
-    """Ask the LLM. Returns text, or None if unavailable or failed."""
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    """Ask the LLM (Google Gemini). Returns text, or None if unavailable or failed."""
+    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if not api_key:
         return None
     try:
-        import anthropic
-        client = anthropic.Anthropic(timeout=LLM_TIMEOUT)
-        reply = client.messages.create(
-            model=LLM_MODEL, max_tokens=max_tokens, system=system,
-            messages=[{"role": "user", "content": user}])
-        text = "".join(b.text for b in reply.content if b.type == "text").strip()
-        return text or None
-    except Exception:
+        from google import genai
+        from google.genai import types
+        client = genai.Client(api_key=AQ.Ab8RN6LZdL0QWKS1mWGj63-a1-_0R0Nyg6H-ti0iCSVjLB8JYQ,
+                              http_options=types.HttpOptions(timeout=LLM_TIMEOUT * 1000))
+        # max_tokens is not used here: Gemini counts its internal "thinking" against a small
+        # limit, which can leave the answer empty. The prompts already ask for short answers.
+        reply = client.models.generate_content(
+            model=LLM_MODEL, contents=user,
+            config=types.GenerateContentConfig(system_instruction=system))
+        return (reply.text or "").strip() or None
+    except Exception as e:
+        print("AI error:", e)
         return None
+    
 
-def make_context(sorted_rides, limit, sort_by, order):
+def make_context(sorted_rides, group, sort_by, order):
     """Facts the AI may use. Only the shortest height is shared, no names."""
     rides = [{"name": r["name"], "min_height_cm": r["height"], "intensity": r["intensity"],
-              "open_to_whole_group": r["height"] <= limit} for r in sorted_rides]
-    return {"group_limit_cm": limit, "sorted_by": sort_by, "order": order,
+              "open_to_whole_group": not blocked_reasons(r, group)} for r in sorted_rides]
+    return {"group_limit_cm": group["min_height"], "sorted_by": sort_by, "order": order,
             "open_count": sum(1 for r in rides if r["open_to_whole_group"]),
             "total": len(rides), "rides": rides}
 
@@ -342,7 +348,7 @@ def results_html(sorted_rides, group):
             f"{head}{rows}</table>")
 # ------------------------------------------------------------ app actions
 def run(rides_text, heights_text, weight, health, sort_by, order):
-    empty = ("", "", [], gr.Slider(minimum=0, maximum=1, value=0, step=1), "", "")
+    empty = ("", "", [], gr.Slider(minimum=0, maximum=1, value=0, step=1), "", "", None)
     rides, ride_errors = parse_rides(rides_text)
     heights, height_errors = parse_heights(heights_text)
     errors = ride_errors + height_errors
@@ -372,7 +378,8 @@ def run(rides_text, heights_text, weight, health, sort_by, order):
         summary += "\n\n(Only one ride was entered, so there was nothing to reorder.)"
     first_html, first_msg = step_html(steps, 0)
     slider = gr.Slider(minimum=0, maximum=max(len(steps) - 1, 1), value=0, step=1)
-    return summary, results_html(sorted_rides, group), steps, slider, first_html, first_msg
+    ctx = make_context(sorted_rides, group, sort_by, order)
+    return summary, results_html(sorted_rides, group), steps, slider, first_html, first_msg, ctx
 
 def show_step(steps, idx):
     return step_html(steps, idx)
@@ -435,7 +442,7 @@ with gr.Blocks(title="Merge & Scream: Coaster Picker") as demo:
         nl_msg = gr.Markdown()
 
         sort_btn.click(run, [rides_box, heights_box, weight_box, health_box, sort_by, order],
-                   [summary_out, results_out, steps_state, step_slider, step_out, step_msg])
+                   [summary_out, results_out, steps_state, step_slider, step_out, step_msg, ctx_state])
     step_slider.input(show_step, [steps_state, step_slider], [step_out, step_msg])
     random_btn.click(random_rides, None, rides_box)
     explain_btn.click(explain_results, [ctx_state], [explain_out])
