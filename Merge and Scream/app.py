@@ -206,7 +206,7 @@ def call_llm(system, user, max_tokens=400):
     try:
         from google import genai
         from google.genai import types
-        client = genai.Client(api_key=AQ.Ab8RN6LZdL0QWKS1mWGj63-a1-_0R0Nyg6H-ti0iCSVjLB8JYQ,
+        client = genai.Client(api_key=api_key,
                               http_options=types.HttpOptions(timeout=LLM_TIMEOUT * 1000))
         # max_tokens is not used here: Gemini counts its internal "thinking" against a small
         # limit, which can leave the answer empty. The prompts already ask for short answers.
