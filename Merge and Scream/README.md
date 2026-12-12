@@ -56,10 +56,19 @@ A text line under the Step slider explains each step in words, for example "Comp
 ## Problem Breakdown & Computational Thinking
 
 flowchart TD
-   ```mermaid
+  ```mermaid
 flowchart TD
-    A([Start]) --> B[...]
-    ...
+    A([Start]) --> B["Input: ride list, group heights, weight, health boxes, sort field, order"]
+    B --> C["Press Sort the rides"]
+    C --> D{"Input valid?"}
+    D -- No --> E["Output: helpful error messages"]
+    E --> B
+    D -- Yes --> F["Merge Sort: split the list into halves until each piece has 0 or 1 ride"]
+    F --> G["Merge two sorted halves: compare front rides, take the smaller, record each step"]
+    G --> H{"More merges left?"}
+    H -- Yes --> G
+    H -- No --> I["Check each ride against the group: height, weight, health"]
+    I --> J["Output: step-by-step animation, ranked table, summary"]
     J --> K([End])
 ```
 
