@@ -4,13 +4,16 @@ import os
 import random
 import re
 import gradio as gr
+from pathlib import Path
+from dotenv import load_dotenv
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
-MAX_RIDES = 30#-----keeps the animation readable----
+MAX_RIDES = 30 #keeps the animation readable
 MIN_CM, MAX_CM = 30,250 #allowed range for any height
 MAX_KG = 300 # allowed range for a rider weight
 ALLOWED_RESTRICTIONS = {"heart", "pregnancy"}   # restriction tags a ride may have
 LLM_MODEL = os.environ.get("LLM_MODEL", "gemini-3.8-flash")
-LLM_TIMEOUT = 20  # seconds
+LLM_TIMEOUT = 30  # seconds
 
 SAMPLE_RIDES = """Thunder Loop, 120, 9, 120, heart
 Kiddie Carousel, 80, 1, 0,
@@ -206,10 +209,12 @@ def call_llm(system, user, max_tokens=400):
     try:
         from google import genai
         from google.genai import types
+        #print("check before api is called")
         client = genai.Client(api_key=api_key,
                               http_options=types.HttpOptions(timeout=LLM_TIMEOUT * 1000))
         # max_tokens is not used here: Gemini counts its internal "thinking" against a small
         # limit, which can leave the answer empty. The prompts already ask for short answers.
+        #print("api is called successfully")
         reply = client.models.generate_content(
             model=LLM_MODEL, contents=user,
             config=types.GenerateContentConfig(system_instruction=system))
