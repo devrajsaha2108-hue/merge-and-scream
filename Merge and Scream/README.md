@@ -47,27 +47,21 @@ A text line under the Step slider explains each step in words, for example "Comp
 
 ## Demo video/gif/screenshot of test
 
-![Ride list input](screenshots/demo-1.png)
+![Ride list input](demo-1.png)
 
-![Group heights and sort options](screenshots/demo-2.png)
+![Group heights and sort options](demo-2.png)
 
-![Sorted results table](screenshots/demo-3.png)
+![Sorted results table](demo-3.png)
 
 ## Problem Breakdown & Computational Thinking
 
 flowchart TD
-    A([Start]) --> B[/"Input: ride list, group heights, optional weight and health boxes, sort field, order"/]
-    B --> C["Press Sort the rides"]
-    C --> D{"Input valid?"}
-    D -- No --> E[/"Output: helpful error messages"/]
-    E --> B
-    D -- Yes --> F["Merge Sort: split the list into halves until each piece has 0 or 1 ride"]
-    F --> G["Merge two sorted halves: compare front rides, take the smaller, record each step"]
-    G --> H{"More merges left?"}
-    H -- Yes --> G
-    H -- No --> I["Check each ride against the group: height, weight, health"]
-    I --> J[/"Output: step-by-step animation, ranked table, summary"/]
+   ```mermaid
+flowchart TD
+    A([Start]) --> B[...]
+    ...
     J --> K([End])
+```
 
 ## Steps to Run
 
