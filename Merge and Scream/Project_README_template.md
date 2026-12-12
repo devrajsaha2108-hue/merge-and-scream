@@ -47,14 +47,58 @@ A text line under the Step slider explains each step in words, for example "Comp
 
 ## Demo video/gif/screenshot of test
 
+![Ride list input](screenshots/demo-1.png)
 
+![Group heights and sort options](screenshots/demo-2.png)
+
+![Sorted results table](screenshots/demo-3.png)
 
 ## Problem Breakdown & Computational Thinking
 
-(You can add a flowchart and write the four pillars of computational thinking briefly in bullets)
+flowchart TD
+    A([Start]) --> B[/"Input: ride list, group heights, optional weight and health boxes, sort field, order"/]
+    B --> C["Press Sort the rides"]
+    C --> D{"Input valid?"}
+    D -- No --> E[/"Output: helpful error messages"/]
+    E --> B
+    D -- Yes --> F["Merge Sort: split the list into halves until each piece has 0 or 1 ride"]
+    F --> G["Merge two sorted halves: compare front rides, take the smaller, record each step"]
+    G --> H{"More merges left?"}
+    H -- Yes --> G
+    H -- No --> I["Check each ride against the group: height, weight, health"]
+    I --> J[/"Output: step-by-step animation, ranked table, summary"/]
+    J --> K([End])
 
 ## Steps to Run
 
+Install Python 3 and open a terminal in the project folder.
+
+Install the requirements (requirements.txt lists gradio):
+pip install -r requirements.txt
+
+Start the app:
+python app.py
+
+Open the link it prints (usually http://127.0.0.1:7860) in your browser.
+
+
+Using the app:
+
+Edit the ride list, one ride per line: name, minimum height (cm), intensity (1-10), max weight (kg, 0 = no limit), restrictions. The last two values are optional, and restrictions are separated by | (for example heart|pregnancy).
+
+Enter the heights of everyone in the group, separated by commas.
+Optionally enter the heaviest rider's weight and tick any health boxes.
+
+Choose what to sort by and the order, then press Sort the rides.
+Drag the Step slider to watch Merge Sort work.
+
+Optional AI Assistant: The app includes an optional AI assistant section. The assistant needs an API key to work, and no key is included in this repository, because keys should never be stored in public code. The rest of the app, including the Merge Sort visualization, input validation, and the group safety checks, works fully without it. If no key is set, the assistant section simply won’t respond, and everything else can still be used as normal. Anyone who wants to try the assistant can add their own key as an environment variable (named YOUR_KEY_NAME in app.py) before running the app. Nothing in the main sorting feature depends on the AI.
+
+
 ## Hugging Face Link
 
+https://merge-and-scream.onrender.com/
+
 ## Author & AI Acknowledgment
+
+ I used an AI assistant (Claude, by Anthropic) within the limits allowed for the assignment. It helped me plan the approach, draft the Merge Sort and Gradio interface code, suggest validation rules and test cases, draft this README, and troubleshoot errors while deploying on GitHub and Render. I chose the problem, merged and edited the code in my own app.py, added the weight and health options, added the optional AI assistant section, ran the test cases, took the screenshots, and deployed the app. I reviewed the code and can explain how the Merge Sort works. The Merge Sort is implemented in app.py and does not use sorted(), list.sort(), or any other sorting library.
