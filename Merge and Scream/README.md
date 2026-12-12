@@ -104,7 +104,7 @@ Optional AI Assistant: The app includes an optional AI assistant that uses Googl
 
 ## Hugging Face Link
 
-https://merge-and-scream.onrender.com/
+https://merge-and-scream-1.onrender.com
 
 ## Author & AI Acknowledgment
 
