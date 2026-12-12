@@ -53,6 +53,10 @@ A text line under the Step slider explains each step in words, for example "Comp
 
 ![Sorted results table](demo-3.png)
 
+![AI assistant: explanation and ride guide](demo-4.png)
+
+![Full app with weight and health options](demo-5.png)
+
 ## Problem Breakdown & Computational Thinking
 
 flowchart TD
